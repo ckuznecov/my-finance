@@ -52,7 +52,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Hide scrollbar for clean mobile feel */
+    /* Hide scrollbars for native mobile feel */
     ::-webkit-scrollbar {
       width: 0px;
       height: 0px;
@@ -73,7 +73,7 @@
       transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
     }
 
-    /* Custom date input dark styling */
+    /* Dark date picker styling */
     input[type="date"] {
       color-scheme: dark;
     }
@@ -92,23 +92,31 @@
 </head>
 <body class="bg-black text-white min-h-screen flex justify-center">
 
-  <!-- Main Mobile Frame (centered on desktop, full-bleed on mobile) -->
+  <!-- Main Mobile Frame -->
   <div id="app" class="w-full max-w-[430px] min-h-screen bg-black relative flex flex-col border-x border-white/[0.06] sm:shadow-2xl">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 ios-glass border-b border-white/[0.08] px-4 pt-3 pb-3 flex items-center justify-between">
-      <div>
-        <h1 id="headerTitle" class="text-[22px] font-bold tracking-tight leading-tight text-white">Траты</h1>
-        <p id="headerSubtitle" class="text-[12px] text-[#8E8E93] mt-0.5">Личный учёт</p>
+    <header class="sticky top-0 z-30 ios-glass border-b border-white/[0.08] px-4 pt-3 pb-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 id="headerTitle" class="text-[22px] font-bold tracking-tight leading-tight text-white truncate">Траты</h1>
+          <!-- Subtle Sync Status Badge -->
+          <div id="syncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C1C1E] border border-white/[0.08] text-[10px] font-medium text-[#8E8E93] shrink-0">
+            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-[#8E8E93]"></span>
+            <span id="syncText">Загрузка...</span>
+          </div>
+        </div>
+        <p id="headerSubtitle" class="text-[12px] text-[#8E8E93] mt-0.5">Контроль расходов</p>
       </div>
-      <div class="flex items-center gap-2">
+
+      <div class="flex items-center gap-2 shrink-0">
         <!-- Categories button (visible on Expenses tab) -->
         <button id="btnManageCategories" onclick="openCategoriesSheet()" class="px-3 py-1.5 rounded-full bg-[#1C1C1E] border border-white/[0.08] text-[13px] font-medium text-white active:scale-95 transition flex items-center gap-1.5">
           <span>🏷️</span>
           <span>Категории</span>
         </button>
-        <!-- Reset / Clear Demo Data button -->
-        <button onclick="openResetSheet()" title="Очистить данные" class="w-9 h-9 rounded-full bg-[#1C1C1E] border border-white/[0.08] flex items-center justify-center text-[#8E8E93] hover:text-[#FF3B30] active:scale-95 transition">
+        <!-- Reset / Clear Data button -->
+        <button onclick="openResetSheet()" title="Управление данными" class="w-9 h-9 rounded-full bg-[#1C1C1E] border border-white/[0.08] flex items-center justify-center text-[#8E8E93] hover:text-[#FF3B30] active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
           </svg>
@@ -118,7 +126,11 @@
 
     <!-- Main Scrollable Content Area -->
     <main id="mainContent" class="flex-1 px-4 pt-4 pb-32 overflow-y-auto">
-      <!-- Dynamic Tab Content Injected Here -->
+      <!-- Initial Loader -->
+      <div class="flex flex-col items-center justify-center py-20 text-[#8E8E93]">
+        <div class="w-8 h-8 border-2 border-[#FF3B30] border-t-transparent rounded-full animate-spin mb-3"></div>
+        <div class="text-[13px]">Загрузка данных...</div>
+      </div>
     </main>
 
     <!-- Floating Action Button (+) -->
@@ -134,7 +146,7 @@
     <nav class="fixed bottom-0 w-full max-w-[430px] z-30 ios-glass border-t border-white/[0.08] px-2 pt-2 pb-[calc(10px+var(--safe-bottom))]">
       <div class="grid grid-cols-3 gap-1">
         <!-- Tab 1: Траты -->
-        <button id="tab-expenses" onclick="switchTab('expenses')" class="flex flex-col items-center justify-center py-1 rounded-xl transition active:scale-95">
+        <button id="tab-expenses" onclick="switchTab('expenses')" class="flex flex-col items-center justify-center py-1 rounded-xl transition active:scale-95 text-[#FF3B30]">
           <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/>
           </svg>
@@ -142,7 +154,7 @@
         </button>
 
         <!-- Tab 2: Долги -->
-        <button id="tab-debts" onclick="switchTab('debts')" class="flex flex-col items-center justify-center py-1 rounded-xl transition active:scale-95">
+        <button id="tab-debts" onclick="switchTab('debts')" class="flex flex-col items-center justify-center py-1 rounded-xl transition active:scale-95 text-[#8E8E93]">
           <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/>
           </svg>
@@ -150,7 +162,7 @@
         </button>
 
         <!-- Tab 3: Копилки -->
-        <button id="tab-goals" onclick="switchTab('goals')" class="flex flex-col items-center justify-center py-1 rounded-xl transition active:scale-95">
+        <button id="tab-goals" onclick="switchTab('goals')" class="flex flex-col items-center justify-center py-1 rounded-xl transition active:scale-95 text-[#8E8E93]">
           <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
@@ -161,18 +173,12 @@
 
     <!-- iOS Bottom Sheet Container -->
     <div id="sheetOverlay" class="fixed inset-0 z-50 hidden flex justify-center items-end">
-      <!-- Backdrop -->
       <div id="sheetBackdrop" onclick="closeSheet()" class="sheet-backdrop fixed inset-0 bg-black/70 opacity-0"></div>
-      <!-- Sheet Panel -->
       <div id="sheetPanel" class="sheet-panel relative w-full max-w-[430px] bg-[#1C1C1E] rounded-t-[24px] border-t border-white/[0.1] translate-y-full max-h-[88vh] flex flex-col overflow-hidden">
-        <!-- Drag Handle -->
-        <div class="w-full pt-2.5 pb-1 flex justify-center shrink-0" onclick="closeSheet()">
+        <div class="w-full pt-2.5 pb-1 flex justify-center shrink-0 cursor-pointer" onclick="closeSheet()">
           <div class="w-10 h-1 rounded-full bg-white/25"></div>
         </div>
-        <!-- Sheet Content -->
-        <div id="sheetContent" class="px-5 pt-2 pb-[calc(24px+var(--safe-bottom))] overflow-y-auto">
-          <!-- Injected dynamically -->
-        </div>
+        <div id="sheetContent" class="px-5 pt-2 pb-[calc(24px+var(--safe-bottom))] overflow-y-auto"></div>
       </div>
     </div>
 
@@ -185,7 +191,7 @@
 
   <script>
     /* ==========================================================================
-       1. TELEGRAM WEBAPP INTEGRATION & HAPTICS
+       1. TELEGRAM WEBAPP SDK & HAPTIC FEEDBACK
        ========================================================================== */
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -195,7 +201,7 @@
         tg.setHeaderColor('#000000');
         tg.setBackgroundColor('#000000');
       } catch (e) {
-        console.warn('Telegram WebApp init fallback:', e);
+        console.warn('Telegram WebApp init warning:', e);
       }
     }
 
@@ -212,10 +218,310 @@
     }
 
     /* ==========================================================================
-       2. STATE MANAGEMENT & LOCAL STORAGE
+       2. ROBUST TELEGRAM CLOUDSTORAGE + LOCALSTORAGE MANAGER
+          - Splits data across keys: fin_categories, fin_debts, fin_goals
+          - Splits expenses by month: fin_exp_months + fin_exp_YYYY_MM
+          - Automatically chunks any month > 3600 chars into fin_exp_YYYY_MM_0, _1...
+          - Mirrors all keys to localStorage as instant cache & browser fallback
        ========================================================================== */
-    const STORAGE_KEY = 'tg_personal_finance_v1';
+    const CHUNK_LIMIT = 3600; // Safe margin below Telegram's 4096-char per-key limit
+    const KEYS = {
+      CATEGORIES: 'fin_categories',
+      DEBTS: 'fin_debts',
+      GOALS: 'fin_goals',
+      EXP_MONTHS: 'fin_exp_months'
+    };
 
+    const CloudManager = {
+      isCloudAvailable() {
+        return Boolean(
+          tg &&
+          tg.CloudStorage &&
+          typeof tg.isVersionAtLeast === 'function' &&
+          tg.isVersionAtLeast('6.9')
+        );
+      },
+
+      setSyncUI(status) {
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncText');
+        if (!dot || !text) return;
+
+        if (status === 'syncing') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-[#FFCC00] animate-pulse';
+          text.textContent = 'Синхронизация...';
+        } else if (status === 'cloud') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-[#34C759]';
+          text.textContent = 'Облако TG';
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-[#8E8E93]';
+          text.textContent = 'Локально';
+        }
+      },
+
+      // Raw low-level setItem (cloud + localStorage mirror)
+      setRaw(key, valueStr) {
+        try {
+          localStorage.setItem(key, valueStr);
+        } catch (e) {
+          console.warn('localStorage setItem error:', e);
+        }
+
+        if (!this.isCloudAvailable()) {
+          return Promise.resolve();
+        }
+
+        return new Promise((resolve) => {
+          tg.CloudStorage.setItem(key, valueStr, (err) => {
+            if (err) console.error('CloudStorage setItem error:', key, err);
+            resolve();
+          });
+        });
+      },
+
+      // Raw low-level getItems (cloud with localStorage fallback)
+      getRawMany(keys) {
+        if (!keys || keys.length === 0) return Promise.resolve({});
+
+        const readLocal = () => {
+          const res = {};
+          keys.forEach((k) => {
+            try {
+              res[k] = localStorage.getItem(k) || '';
+            } catch (e) {
+              res[k] = '';
+            }
+          });
+          return res;
+        };
+
+        if (!this.isCloudAvailable()) {
+          return Promise.resolve(readLocal());
+        }
+
+        return new Promise((resolve) => {
+          tg.CloudStorage.getItems(keys, (err, values) => {
+            if (!err && values) {
+              // Mirror cloud values to localStorage cache
+              Object.entries(values).forEach(([k, v]) => {
+                if (v) {
+                  try { localStorage.setItem(k, v); } catch (e) {}
+                }
+              });
+              resolve(values);
+            } else {
+              console.warn('CloudStorage getItems fallback to local:', err);
+              resolve(readLocal());
+            }
+          });
+        });
+      },
+
+      // Raw low-level removeItems
+      removeRawMany(keys) {
+        if (!keys || keys.length === 0) return Promise.resolve();
+        keys.forEach((k) => {
+          try { localStorage.removeItem(k); } catch (e) {}
+        });
+
+        if (!this.isCloudAvailable()) return Promise.resolve();
+
+        return new Promise((resolve) => {
+          tg.CloudStorage.removeItems(keys, (err) => {
+            if (err) console.error('CloudStorage removeItems error:', err);
+            resolve();
+          });
+        });
+      },
+
+      // Get all fin_* keys from cloud & local
+      getAllFinKeys() {
+        const localKeys = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('fin_') || k === 'tg_personal_finance_v1')) {
+              localKeys.push(k);
+            }
+          }
+        } catch (e) {}
+
+        if (!this.isCloudAvailable()) {
+          return Promise.resolve(localKeys);
+        }
+
+        return new Promise((resolve) => {
+          tg.CloudStorage.getKeys((err, cloudKeys) => {
+            const set = new Set(localKeys);
+            if (!err && Array.isArray(cloudKeys)) {
+              cloudKeys.forEach((k) => {
+                if (k.startsWith('fin_')) set.add(k);
+              });
+            }
+            resolve(Array.from(set));
+          });
+        });
+      },
+
+      // Save a single month's expenses with automatic chunking if > 3600 chars
+      async saveMonthExpenses(monthKey, monthExpenses) {
+        const baseKey = `fin_exp_${monthKey}`;
+        const serialized = JSON.stringify(monthExpenses);
+
+        if (serialized.length <= CHUNK_LIMIT) {
+          await this.setRaw(baseKey, serialized);
+          return;
+        }
+
+        // Split into chunks safely
+        const chunks = [];
+        for (let i = 0; i < serialized.length; i += CHUNK_LIMIT) {
+          chunks.push(serialized.slice(i, i + CHUNK_LIMIT));
+        }
+
+        const manifest = JSON.stringify({ __chunked: true, count: chunks.length });
+        const tasks = [this.setRaw(baseKey, manifest)];
+        chunks.forEach((chunk, idx) => {
+          tasks.push(this.setRaw(`${baseKey}_${idx}`, chunk));
+        });
+        await Promise.all(tasks);
+      },
+
+      // Load all state (categories, debts, goals, and all monthly expenses)
+      async loadAllState() {
+        this.setSyncUI('syncing');
+
+        const core = await this.getRawMany([
+          KEYS.CATEGORIES,
+          KEYS.DEBTS,
+          KEYS.GOALS,
+          KEYS.EXP_MONTHS
+        ]);
+
+        // Check if brand new user (no categories saved yet)
+        if (!core[KEYS.CATEGORIES]) {
+          this.setSyncUI(this.isCloudAvailable() ? 'cloud' : 'local');
+          return null;
+        }
+
+        const safeParse = (str, fallback) => {
+          try {
+            return str ? JSON.parse(str) : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        };
+
+        const categories = safeParse(core[KEYS.CATEGORIES], []);
+        const debts = safeParse(core[KEYS.DEBTS], []);
+        const goals = safeParse(core[KEYS.GOALS], []);
+        const months = safeParse(core[KEYS.EXP_MONTHS], []);
+
+        let expenses = [];
+        if (Array.isArray(months) && months.length > 0) {
+          const monthKeys = months.map((m) => `fin_exp_${m}`);
+          const monthData = await this.getRawMany(monthKeys);
+
+          const chunkKeysToFetch = [];
+          const chunkedMonths = [];
+
+          months.forEach((m) => {
+            const baseKey = `fin_exp_${m}`;
+            const raw = monthData[baseKey];
+            if (!raw) return;
+
+            const parsed = safeParse(raw, null);
+            if (Array.isArray(parsed)) {
+              expenses = expenses.concat(parsed);
+            } else if (parsed && parsed.__chunked && parsed.count > 0) {
+              chunkedMonths.push({ baseKey, count: parsed.count });
+              for (let i = 0; i < parsed.count; i++) {
+                chunkKeysToFetch.push(`${baseKey}_${i}`);
+              }
+            }
+          });
+
+          if (chunkKeysToFetch.length > 0) {
+            const chunkValues = await this.getRawMany(chunkKeysToFetch);
+            chunkedMonths.forEach(({ baseKey, count }) => {
+              let fullStr = '';
+              for (let i = 0; i < count; i++) {
+                fullStr += chunkValues[`${baseKey}_${i}`] || '';
+              }
+              const parsedMonth = safeParse(fullStr, []);
+              if (Array.isArray(parsedMonth)) {
+                expenses = expenses.concat(parsedMonth);
+              }
+            });
+          }
+        }
+
+        this.setSyncUI(this.isCloudAvailable() ? 'cloud' : 'local');
+        return { categories, debts, goals, expenses };
+      },
+
+      // Save specific section(s)
+      async saveSection(section, data, affectedMonths = null) {
+        this.setSyncUI('syncing');
+        try {
+          if (section === 'categories') {
+            await this.setRaw(KEYS.CATEGORIES, JSON.stringify(data));
+          } else if (section === 'debts') {
+            await this.setRaw(KEYS.DEBTS, JSON.stringify(data));
+          } else if (section === 'goals') {
+            await this.setRaw(KEYS.GOALS, JSON.stringify(data));
+          } else if (section === 'expenses') {
+            // Group expenses by YYYY_MM
+            const byMonth = {};
+            data.forEach((exp) => {
+              const mKey = getMonthKey(exp.date);
+              if (!byMonth[mKey]) byMonth[mKey] = [];
+              byMonth[mKey].push(exp);
+            });
+
+            const activeMonths = Object.keys(byMonth).sort();
+            await this.setRaw(KEYS.EXP_MONTHS, JSON.stringify(activeMonths));
+
+            // Save only affected months (or all if not specified)
+            const monthsToSave = affectedMonths ? Array.from(new Set(affectedMonths)) : activeMonths;
+            const tasks = monthsToSave.map((mKey) => {
+              const list = byMonth[mKey] || [];
+              if (list.length === 0) {
+                return this.removeRawMany([`fin_exp_${mKey}`]);
+              }
+              return this.saveMonthExpenses(mKey, list);
+            });
+            await Promise.all(tasks);
+          } else if (section === 'all') {
+            await Promise.all([
+              this.setRaw(KEYS.CATEGORIES, JSON.stringify(data.categories)),
+              this.setRaw(KEYS.DEBTS, JSON.stringify(data.debts)),
+              this.setRaw(KEYS.GOALS, JSON.stringify(data.goals)),
+              this.saveSection('expenses', data.expenses)
+            ]);
+          }
+        } finally {
+          this.setSyncUI(this.isCloudAvailable() ? 'cloud' : 'local');
+        }
+      },
+
+      // Clear all CloudStorage & localStorage keys
+      async clearAll() {
+        this.setSyncUI('syncing');
+        try {
+          const allKeys = await this.getAllFinKeys();
+          if (allKeys.length > 0) {
+            await this.removeRawMany(allKeys);
+          }
+        } finally {
+          this.setSyncUI(this.isCloudAvailable() ? 'cloud' : 'local');
+        }
+      }
+    };
+
+    /* ==========================================================================
+       3. APP STATE & DEMO DATA
+       ========================================================================== */
     function getTodayStr(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
@@ -223,6 +529,14 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function getMonthKey(dateStr) {
+      if (!dateStr || dateStr.length < 7) {
+        const today = getTodayStr(0);
+        return today.slice(0, 7).replace('-', '_');
+      }
+      return dateStr.slice(0, 7).replace('-', '_');
     }
 
     function createDemoState() {
@@ -238,7 +552,7 @@
         expenses: [
           { id: 'exp_1', categoryId: 'cat_1', amount: 420, comment: 'Флэт уайт и круассан', date: getTodayStr(0) },
           { id: 'exp_2', categoryId: 'cat_3', amount: 680, comment: 'Такси до офиса', date: getTodayStr(0) },
-          { id: 'exp_3', categoryId: 'cat_2', amount: 2450, comment: 'ВкусВилл на пару дней', date: getTodayStr(-1) },
+          { id: 'exp_3', categoryId: 'cat_2', amount: 2450, comment: 'Продукты на пару дней', date: getTodayStr(-1) },
           { id: 'exp_4', categoryId: 'cat_4', amount: 399, comment: 'Telegram Premium', date: getTodayStr(-2) },
           { id: 'exp_5', categoryId: 'cat_5', amount: 1800, comment: 'Кино вечером', date: getTodayStr(-4) },
           { id: 'exp_6', categoryId: 'cat_2', amount: 3890, comment: 'Закупка на неделю', date: getTodayStr(-9) },
@@ -251,42 +565,19 @@
           { id: 'debt_4', direction: 'owed_to_me', person: 'Дима', amount: 3000, paid: 3000, comment: 'Вернул на карту', date: getTodayStr(-15), closed: true }
         ],
         goals: [
-          // ~15% -> Красный (<25%)
+          // 15% -> Красный (<25%)
           { id: 'goal_1', title: 'Отпуск у моря', emoji: '✈️', current: 22500, target: 150000 },
-          // ~38% -> Оранжевый (25% - <50%)
+          // 38% -> Оранжевый (25% - 49%)
           { id: 'goal_2', title: 'Новый MacBook', emoji: '💻', current: 76000, target: 200000 },
-          // ~62% -> Жёлтый (50% - <75%)
+          // 62% -> Жёлтый (50% - 74%)
           { id: 'goal_3', title: 'Подушка безопасности', emoji: '🛡️', current: 186000, target: 300000 },
-          // ~85% -> Зелёный (75% - 100%)
+          // 85% -> Зелёный (75% - 100%)
           { id: 'goal_4', title: 'AirPods Pro', emoji: '🎧', current: 21250, target: 25000 }
         ]
       };
     }
 
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.categories)) return parsed;
-        }
-      } catch (e) {
-        console.error('Error loading state:', e);
-      }
-      const demo = createDemoState();
-      saveState(demo);
-      return demo;
-    }
-
-    function saveState(newState = state) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(newState));
-      } catch (e) {
-        console.error('Error saving state:', e);
-      }
-    }
+    let state = { categories: [], expenses: [], debts: [], goals: [] };
 
     /* UI View State */
     let activeTab = 'expenses'; // 'expenses' | 'debts' | 'goals'
@@ -297,7 +588,7 @@
     let showClosedDebts = false;
 
     /* ==========================================================================
-       3. HELPERS & FORMATTING
+       4. HELPERS & FORMATTING
        ========================================================================== */
     function formatMoney(num) {
       const n = Math.round(Number(num) || 0);
@@ -343,7 +634,7 @@
     }
 
     /* ==========================================================================
-       4. NAVIGATION & RENDERING
+       5. NAVIGATION & RENDERING
        ========================================================================== */
     function switchTab(tab) {
       if (activeTab === tab) return;
@@ -354,7 +645,6 @@
     }
 
     function render() {
-      // Update Header
       const titleEl = document.getElementById('headerTitle');
       const subEl = document.getElementById('headerSubtitle');
       const btnCat = document.getElementById('btnManageCategories');
@@ -373,8 +663,7 @@
         btnCat.classList.add('hidden');
       }
 
-      // Update Bottom Tabs Active State
-      ['expenses', 'debts', 'goals'].forEach(t => {
+      ['expenses', 'debts', 'goals'].forEach((t) => {
         const el = document.getElementById('tab-' + t);
         if (t === activeTab) {
           el.classList.add('text-[#FF3B30]');
@@ -385,7 +674,6 @@
         }
       });
 
-      // Render Active Tab Content
       const container = document.getElementById('mainContent');
       if (activeTab === 'expenses') {
         container.innerHTML = renderExpensesTab();
@@ -397,20 +685,14 @@
     }
 
     /* ==========================================================================
-       5. TAB 1: ТРАТЫ (EXPENSES)
+       6. TAB 1: ТРАТЫ (EXPENSES)
        ========================================================================== */
     function getFilteredExpenses() {
       const today = getTodayStr(0);
-      return state.expenses.filter(exp => {
-        if (expensePeriod === 'day') {
-          return exp.date === today;
-        }
-        if (expensePeriod === 'week') {
-          return exp.date >= getTodayStr(-6) && exp.date <= today;
-        }
-        if (expensePeriod === 'month') {
-          return exp.date >= getTodayStr(-29) && exp.date <= today;
-        }
+      return state.expenses.filter((exp) => {
+        if (expensePeriod === 'day') return exp.date === today;
+        if (expensePeriod === 'week') return exp.date >= getTodayStr(-6) && exp.date <= today;
+        if (expensePeriod === 'month') return exp.date >= getTodayStr(-29) && exp.date <= today;
         if (expensePeriod === 'custom') {
           const from = customDateFrom || '1970-01-01';
           const to = customDateTo || '2999-12-31';
@@ -438,21 +720,20 @@
       const filtered = getFilteredExpenses();
       const total = filtered.reduce((sum, e) => sum + Number(e.amount), 0);
 
-      // Breakdown by category
       const catTotals = {};
-      filtered.forEach(e => {
+      filtered.forEach((e) => {
         catTotals[e.categoryId] = (catTotals[e.categoryId] || 0) + Number(e.amount);
       });
+
       const breakdown = Object.entries(catTotals)
         .map(([catId, sum]) => {
-          const cat = state.categories.find(c => c.id === catId) || { name: 'Без категории', emoji: '💸' };
+          const cat = state.categories.find((c) => c.id === catId) || { name: 'Без категории', emoji: '💸' };
           return { ...cat, sum, pct: total > 0 ? Math.round((sum / total) * 100) : 0 };
         })
         .sort((a, b) => b.sum - a.sum);
 
-      // Group expenses by date
       const grouped = {};
-      filtered.forEach(e => {
+      filtered.forEach((e) => {
         if (!grouped[e.date]) grouped[e.date] = [];
         grouped[e.date].push(e);
       });
@@ -467,7 +748,7 @@
       return `
         <!-- iOS Segmented Control -->
         <div class="bg-[#1C1C1E] p-1 rounded-[12px] grid grid-cols-4 gap-1 mb-4 border border-white/[0.06]">
-          ${periods.map(p => `
+          ${periods.map((p) => `
             <button onclick="setExpensePeriod('${p.id}')" class="py-1.5 text-[13px] font-medium rounded-[9px] transition ${expensePeriod === p.id ? 'bg-[#FF3B30] text-white shadow-sm' : 'text-[#8E8E93] hover:text-white'}">
               ${p.label}
             </button>
@@ -495,7 +776,7 @@
 
           ${breakdown.length > 0 ? `
             <div class="mt-4 pt-4 border-t border-white/[0.08] space-y-2.5">
-              ${breakdown.slice(0, 5).map(item => `
+              ${breakdown.slice(0, 5).map((item) => `
                 <div>
                   <div class="flex items-center justify-between text-[13px] mb-1">
                     <span class="text-white/90 font-medium truncate pr-2">${escapeHtml(item.emoji)} ${escapeHtml(item.name)}</span>
@@ -528,8 +809,8 @@
                 <span class="text-[13px] font-medium text-[#8E8E93]">−${formatMoney(daySum)}</span>
               </div>
               <div class="bg-[#1C1C1E] rounded-[18px] border border-white/[0.08] divide-y divide-white/[0.07] overflow-hidden">
-                ${items.map(exp => {
-                  const cat = state.categories.find(c => c.id === exp.categoryId) || { name: 'Другое', emoji: '💸' };
+                ${items.map((exp) => {
+                  const cat = state.categories.find((c) => c.id === exp.categoryId) || { name: 'Другое', emoji: '💸' };
                   return `
                     <div class="px-4 py-3 flex items-center justify-between gap-3">
                       <div class="flex items-center gap-3 min-w-0">
@@ -560,15 +841,19 @@
     }
 
     function deleteExpense(id) {
-      state.expenses = state.expenses.filter(e => e.id !== id);
-      saveState();
+      const target = state.expenses.find((e) => e.id === id);
+      if (!target) return;
+      const mKey = getMonthKey(target.date);
+
+      state.expenses = state.expenses.filter((e) => e.id !== id);
       haptic('medium');
       render();
       showToast('Трата удалена');
+      CloudManager.saveSection('expenses', state.expenses, [mKey]);
     }
 
     /* ==========================================================================
-       6. TAB 2: УЧЁТ ДОЛГОВ (DEBTS)
+       7. TAB 2: УЧЁТ ДОЛГОВ (DEBTS)
        ========================================================================== */
     function setDebtFilter(filter) {
       debtFilter = filter;
@@ -583,18 +868,18 @@
     }
 
     function renderDebtsTab() {
-      const activeDebts = state.debts.filter(d => !d.closed);
-      const closedDebts = state.debts.filter(d => d.closed);
+      const activeDebts = state.debts.filter((d) => !d.closed);
+      const closedDebts = state.debts.filter((d) => d.closed);
 
       const totalIOwe = activeDebts
-        .filter(d => d.direction === 'i_owe')
+        .filter((d) => d.direction === 'i_owe')
         .reduce((s, d) => s + Math.max(0, d.amount - (d.paid || 0)), 0);
 
       const totalOwedToMe = activeDebts
-        .filter(d => d.direction === 'owed_to_me')
+        .filter((d) => d.direction === 'owed_to_me')
         .reduce((s, d) => s + Math.max(0, d.amount - (d.paid || 0)), 0);
 
-      const visibleActive = activeDebts.filter(d => debtFilter === 'all' || d.direction === debtFilter);
+      const visibleActive = activeDebts.filter((d) => debtFilter === 'all' || d.direction === debtFilter);
 
       const filters = [
         { id: 'all', label: 'Все' },
@@ -603,7 +888,7 @@
       ];
 
       return `
-        <!-- Two Summary Cards -->
+        <!-- Summary Cards -->
         <div class="grid grid-cols-2 gap-3 mb-4">
           <div class="bg-[#1C1C1E] rounded-[20px] p-4 border border-[#FF3B30]/30">
             <div class="text-[12px] font-medium text-[#FF3B30] flex items-center gap-1">
@@ -619,9 +904,9 @@
           </div>
         </div>
 
-        <!-- Segmented Filter -->
+        <!-- Filter Pills -->
         <div class="bg-[#1C1C1E] p-1 rounded-[12px] grid grid-cols-3 gap-1 mb-5 border border-white/[0.06]">
-          ${filters.map(f => `
+          ${filters.map((f) => `
             <button onclick="setDebtFilter('${f.id}')" class="py-1.5 text-[13px] font-medium rounded-[9px] transition ${debtFilter === f.id ? 'bg-[#FF3B30] text-white' : 'text-[#8E8E93] hover:text-white'}">
               ${f.label}
             </button>
@@ -637,7 +922,7 @@
           </div>
         ` : `
           <div class="space-y-3 mb-6">
-            ${visibleActive.map(debt => {
+            ${visibleActive.map((debt) => {
               const remaining = Math.max(0, debt.amount - (debt.paid || 0));
               const isIOwe = debt.direction === 'i_owe';
               const paidPct = debt.amount > 0 ? Math.min(100, Math.round(((debt.paid || 0) / debt.amount) * 100)) : 0;
@@ -693,7 +978,7 @@
 
             ${showClosedDebts ? `
               <div class="mt-2 space-y-2">
-                ${closedDebts.map(debt => `
+                ${closedDebts.map((debt) => `
                   <div class="bg-[#1C1C1E]/70 rounded-2xl px-4 py-3 border border-white/[0.05] flex items-center justify-between gap-2 opacity-75">
                     <div class="min-w-0">
                       <div class="text-[14px] font-medium text-white line-through truncate">${escapeHtml(debt.person)}</div>
@@ -710,28 +995,27 @@
     }
 
     function deleteDebt(id) {
-      state.debts = state.debts.filter(d => d.id !== id);
-      saveState();
+      state.debts = state.debts.filter((d) => d.id !== id);
       haptic('medium');
       render();
       showToast('Запись удалена');
+      CloudManager.saveSection('debts', state.debts);
     }
 
     /* ==========================================================================
-       7. TAB 3: КОПИЛКИ (SAVINGS GOALS WITH 360° COLOR-SHIFTING RINGS)
+       8. TAB 3: КОПИЛКИ (SAVINGS GOALS WITH 360° HOLLOW RINGS)
        ========================================================================== */
     function renderGoalsTab() {
       const totalSaved = state.goals.reduce((s, g) => s + Number(g.current), 0);
       const totalTarget = state.goals.reduce((s, g) => s + Number(g.target), 0);
 
-      // Ring geometry
       const size = 104;
       const strokeWidth = 10;
       const radius = (size - strokeWidth) / 2;
       const circumference = 2 * Math.PI * radius;
 
       return `
-        <!-- Total Savings Header Card -->
+        <!-- Total Savings Card -->
         <div class="bg-[#1C1C1E] rounded-[22px] p-4 mb-5 border border-white/[0.08] flex items-center justify-between">
           <div>
             <div class="text-[12px] text-[#8E8E93] font-medium">Всего накоплено</div>
@@ -752,7 +1036,7 @@
           </div>
         ` : `
           <div class="grid grid-cols-2 gap-3">
-            ${state.goals.map(goal => {
+            ${state.goals.map((goal) => {
               const rawPct = goal.target > 0 ? (goal.current / goal.target) * 100 : 0;
               const pct = Math.min(100, Math.max(0, Math.round(rawPct)));
               const ringColor = getGoalColor(pct);
@@ -764,14 +1048,12 @@
                   <!-- Full 360° Hollow SVG Ring -->
                   <div class="relative w-[104px] h-[104px] flex items-center justify-center mb-3">
                     <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-                      <!-- Background Track -->
                       <circle
                         cx="${size / 2}" cy="${size / 2}" r="${radius}"
                         fill="none"
                         stroke="#2C2C2E"
                         stroke-width="${strokeWidth}"
                       />
-                      <!-- Active Progress Ring -->
                       <circle
                         class="progress-ring-circle"
                         cx="${size / 2}" cy="${size / 2}" r="${radius}"
@@ -783,15 +1065,13 @@
                         stroke-dashoffset="${offset}"
                       />
                     </svg>
-                    <!-- Center Percentage -->
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
                       <span class="text-[22px] font-bold leading-none text-white">${pct}%</span>
                       ${goal.emoji ? `<span class="text-[14px] mt-1 leading-none">${escapeHtml(goal.emoji)}</span>` : ''}
                     </div>
                   </div>
 
-                  <!-- Goal Title & Amounts -->
-                  <div class="text-[15px] font-semibold text-white leading-snug line-clamp-1 w-full">${escapeHtml(goal.title)}</div>
+                  <div class="text-[15px] font-semibold text-white leading-snug truncate w-full">${escapeHtml(goal.title)}</div>
                   <div class="text-[12px] font-medium text-white/90 mt-1">
                     ${formatMoney(goal.current)} <span class="text-[#8E8E93]">/ ${formatMoney(goal.target)}</span>
                   </div>
@@ -807,7 +1087,7 @@
     }
 
     /* ==========================================================================
-       8. BOTTOM SHEET ENGINE
+       9. BOTTOM SHEET ENGINE
        ========================================================================== */
     function openSheet(html) {
       const overlay = document.getElementById('sheetOverlay');
@@ -843,17 +1123,13 @@
 
     function handleFabClick() {
       haptic('light');
-      if (activeTab === 'expenses') {
-        openAddExpenseSheet();
-      } else if (activeTab === 'debts') {
-        openAddDebtSheet();
-      } else {
-        openAddGoalSheet();
-      }
+      if (activeTab === 'expenses') openAddExpenseSheet();
+      else if (activeTab === 'debts') openAddDebtSheet();
+      else openAddGoalSheet();
     }
 
     /* ==========================================================================
-       9. SHEETS: ADD EXPENSE & MANAGE CATEGORIES
+       10. SHEETS: ADD EXPENSE & MANAGE CATEGORIES
        ========================================================================== */
     let selectedExpCatId = null;
 
@@ -910,7 +1186,7 @@
     function selectExpCategory(catId) {
       selectedExpCatId = catId;
       haptic('light');
-      document.querySelectorAll('.exp-cat-btn').forEach(btn => {
+      document.querySelectorAll('.exp-cat-btn').forEach((btn) => {
         if (btn.dataset.catId === catId) {
           btn.className = 'exp-cat-btn flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition bg-[#FF3B30]/20 border-[#FF3B30] text-white';
         } else {
@@ -935,11 +1211,12 @@
         date
       });
 
-      saveState();
+      const mKey = getMonthKey(date);
       haptic('success');
       closeSheet();
       render();
       showToast('Трата добавлена');
+      CloudManager.saveSection('expenses', state.expenses, [mKey]);
     }
 
     function openCategoriesSheet() {
@@ -951,7 +1228,6 @@
           <button onclick="closeSheet()" class="text-[14px] text-[#8E8E93]">Готово</button>
         </div>
 
-        <!-- Add New Category Form -->
         <form onsubmit="submitNewCategory(event)" class="bg-[#2C2C2E]/70 rounded-2xl p-3.5 mb-4 border border-white/[0.06]">
           <div class="text-[12px] font-medium text-[#8E8E93] mb-2">Создать свой раздел</div>
           <div class="flex gap-2 mb-2.5">
@@ -959,7 +1235,7 @@
             <input id="newCatName" type="text" required placeholder="Название раздела..." class="flex-1 bg-[#1C1C1E] rounded-xl px-3.5 py-2.5 text-[14px] text-white placeholder-[#8E8E93] outline-none border border-white/[0.08]" />
           </div>
           <div class="flex flex-wrap gap-1.5 mb-3">
-            ${quickEmojis.map(em => `
+            ${quickEmojis.map((em) => `
               <button type="button" onclick="document.getElementById('newCatEmoji').value='${em}'" class="w-8 h-8 rounded-lg bg-[#1C1C1E] flex items-center justify-center text-[16px] active:scale-90 transition">${em}</button>
             `).join('')}
           </div>
@@ -968,9 +1244,8 @@
           </button>
         </form>
 
-        <!-- Existing Categories List -->
         <div class="space-y-2 max-h-[240px] overflow-y-auto">
-          ${state.categories.map(cat => `
+          ${state.categories.map((cat) => `
             <div class="flex items-center justify-between bg-[#2C2C2E] rounded-xl px-3.5 py-2.5">
               <div class="flex items-center gap-2.5">
                 <span class="text-[18px]">${escapeHtml(cat.emoji)}</span>
@@ -996,11 +1271,11 @@
         name,
         emoji
       });
-      saveState();
       haptic('success');
       openCategoriesSheet();
       render();
       showToast('Категория создана');
+      CloudManager.saveSection('categories', state.categories);
     }
 
     function deleteCategory(id) {
@@ -1008,15 +1283,15 @@
         showToast('Нужна хотя бы одна категория');
         return;
       }
-      state.categories = state.categories.filter(c => c.id !== id);
-      saveState();
+      state.categories = state.categories.filter((c) => c.id !== id);
       haptic('medium');
       openCategoriesSheet();
       render();
+      CloudManager.saveSection('categories', state.categories);
     }
 
     /* ==========================================================================
-       10. SHEETS: ADD DEBT & PAY DEBT
+       11. SHEETS: ADD DEBT & PAY DEBT
        ========================================================================== */
     let newDebtDirection = 'i_owe';
 
@@ -1026,7 +1301,6 @@
         <h2 class="text-[19px] font-bold text-white mb-4">Новый долг</h2>
 
         <form onsubmit="submitAddDebt(event)" class="space-y-4">
-          <!-- Direction Switch -->
           <div class="bg-[#2C2C2E] p-1 rounded-xl grid grid-cols-2 gap-1">
             <button type="button" id="dirIOwe" onclick="setNewDebtDir('i_owe')" class="py-2 rounded-lg text-[14px] font-semibold bg-[#FF3B30] text-white transition">
               Я должен
@@ -1090,15 +1364,15 @@
         closed: false
       });
 
-      saveState();
       haptic('success');
       closeSheet();
       render();
       showToast('Долг добавлен');
+      CloudManager.saveSection('debts', state.debts);
     }
 
     function openPayDebtSheet(debtId) {
-      const debt = state.debts.find(d => d.id === debtId);
+      const debt = state.debts.find((d) => d.id === debtId);
       if (!debt) return;
       const remaining = Math.max(0, debt.amount - (debt.paid || 0));
 
@@ -1126,7 +1400,7 @@
 
     function submitPayDebt(e, debtId) {
       e.preventDefault();
-      const debt = state.debts.find(d => d.id === debtId);
+      const debt = state.debts.find((d) => d.id === debtId);
       if (!debt) return;
       const pay = parseFloat(document.getElementById('payDebtAmount').value) || 0;
       if (pay <= 0) return;
@@ -1137,27 +1411,27 @@
         debt.closed = true;
       }
 
-      saveState();
       haptic('success');
       closeSheet();
       render();
       showToast(debt.closed ? 'Долг закрыт!' : 'Платёж учтён');
+      CloudManager.saveSection('debts', state.debts);
     }
 
     function closeDebtFull(debtId) {
-      const debt = state.debts.find(d => d.id === debtId);
+      const debt = state.debts.find((d) => d.id === debtId);
       if (!debt) return;
       debt.paid = debt.amount;
       debt.closed = true;
-      saveState();
       haptic('success');
       closeSheet();
       render();
       showToast('Долг полностью закрыт');
+      CloudManager.saveSection('debts', state.debts);
     }
 
     /* ==========================================================================
-       11. SHEETS: ADD GOAL & MANAGE GOAL (TOP-UP / WITHDRAW / EDIT)
+       12. SHEETS: ADD GOAL & MANAGE GOAL
        ========================================================================== */
     function openAddGoalSheet() {
       const emojis = ['🎯', '✈️', '💻', '🚗', '📱', '🏠', '🛡️', '🎧', '💍', '🎓'];
@@ -1177,7 +1451,7 @@
           </div>
 
           <div class="flex flex-wrap gap-1.5">
-            ${emojis.map(em => `
+            ${emojis.map((em) => `
               <button type="button" onclick="document.getElementById('goalEmoji').value='${em}'" class="w-8 h-8 rounded-lg bg-[#2C2C2E] flex items-center justify-center text-[16px] active:scale-90 transition">${em}</button>
             `).join('')}
           </div>
@@ -1216,15 +1490,15 @@
         target
       });
 
-      saveState();
       haptic('success');
       closeSheet();
       render();
       showToast('Копилка создана');
+      CloudManager.saveSection('goals', state.goals);
     }
 
     function openGoalActionSheet(goalId) {
-      const goal = state.goals.find(g => g.id === goalId);
+      const goal = state.goals.find((g) => g.id === goalId);
       if (!goal) return;
       haptic('light');
       const pct = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
@@ -1267,52 +1541,52 @@
     }
 
     function updateGoalBalance(goalId, sign) {
-      const goal = state.goals.find(g => g.id === goalId);
+      const goal = state.goals.find((g) => g.id === goalId);
       const val = parseFloat(document.getElementById('goalDeltaAmount').value);
       if (!goal || !val || val <= 0) {
         showToast('Введите сумму');
         return;
       }
       goal.current = Math.max(0, goal.current + sign * val);
-      saveState();
       haptic('success');
       closeSheet();
       render();
       showToast(sign > 0 ? 'Копилка пополнена' : 'Средства сняты');
+      CloudManager.saveSection('goals', state.goals);
     }
 
     function updateGoalTarget(goalId) {
-      const goal = state.goals.find(g => g.id === goalId);
+      const goal = state.goals.find((g) => g.id === goalId);
       const newTarget = parseFloat(document.getElementById('goalEditTarget').value);
       if (!goal || !newTarget || newTarget <= 0) return;
       goal.target = newTarget;
-      saveState();
       haptic('success');
       closeSheet();
       render();
       showToast('Цель обновлена');
+      CloudManager.saveSection('goals', state.goals);
     }
 
     function deleteGoal(goalId) {
-      state.goals = state.goals.filter(g => g.id !== goalId);
-      saveState();
+      state.goals = state.goals.filter((g) => g.id !== goalId);
       haptic('medium');
       closeSheet();
       render();
       showToast('Копилка удалена');
+      CloudManager.saveSection('goals', state.goals);
     }
 
     /* ==========================================================================
-       12. SHEET: RESET / CLEAR DEMO DATA
+       13. SHEET: RESET / CLEAR ALL DATA (CLOUD + LOCAL)
        ========================================================================== */
     function openResetSheet() {
       haptic('light');
       openSheet(`
         <h2 class="text-[19px] font-bold text-white mb-1.5">Управление данными</h2>
-        <p class="text-[13px] text-[#8E8E93] mb-5">Вы можете полностью очистить демо-данные, чтобы начать вести свой учёт с чистого листа, или вернуть пример.</p>
+        <p class="text-[13px] text-[#8E8E93] mb-5">Очистка удалит данные и из облака Telegram, и с этого устройства. Вы сможете начать учёт с чистого листа.</p>
 
         <div class="space-y-2.5">
-          <button onclick="clearAllData()" class="w-full py-3.5 rounded-2xl bg-[#FF3B30] text-white font-semibold text-[15px] active:scale-[0.98] transition">
+          <button onclick="openConfirmClearSheet()" class="w-full py-3.5 rounded-2xl bg-[#FF3B30] text-white font-semibold text-[15px] active:scale-[0.98] transition">
             Очистить всё (начать с нуля)
           </button>
           <button onclick="restoreDemoData()" class="w-full py-3.5 rounded-2xl bg-[#2C2C2E] text-white font-semibold text-[15px] active:scale-[0.98] transition">
@@ -1325,7 +1599,26 @@
       `);
     }
 
-    function clearAllData() {
+    function openConfirmClearSheet() {
+      haptic('warning');
+      openSheet(`
+        <h2 class="text-[19px] font-bold text-white mb-1.5">Точно удалить всё?</h2>
+        <p class="text-[13px] text-[#8E8E93] mb-5">Все траты, долги и копилки будут безвозвратно удалены из облака Telegram и локальной памяти.</p>
+
+        <div class="space-y-2.5">
+          <button onclick="clearAllData()" class="w-full py-3.5 rounded-2xl bg-[#FF3B30] text-white font-semibold text-[15px] active:scale-[0.98] transition">
+            Да, удалить всё
+          </button>
+          <button onclick="closeSheet()" class="w-full py-3.5 rounded-2xl bg-[#2C2C2E] text-white font-semibold text-[15px] active:scale-[0.98] transition">
+            Отмена
+          </button>
+        </div>
+      `);
+    }
+
+    async function clearAllData() {
+      closeSheet();
+      await CloudManager.clearAll();
       state = {
         categories: [
           { id: 'cat_default', name: 'Основное', emoji: '💸' }
@@ -1334,27 +1627,40 @@
         debts: [],
         goals: []
       };
-      saveState();
       haptic('warning');
-      closeSheet();
       render();
       showToast('Все данные очищены');
+      await CloudManager.saveSection('all', state);
     }
 
-    function restoreDemoData() {
-      state = createDemoState();
-      saveState();
-      haptic('success');
+    async function restoreDemoData() {
       closeSheet();
+      await CloudManager.clearAll();
+      state = createDemoState();
+      haptic('success');
       render();
-      showToast('Демо-данные восстановлены');
+      showToast('Демо-данные загружены');
+      await CloudManager.saveSection('all', state);
     }
 
     /* ==========================================================================
-       13. INITIALIZE APP
+       14. ASYNC INITIALIZATION
        ========================================================================== */
+    async function initApp() {
+      const loaded = await CloudManager.loadAllState();
+      if (loaded) {
+        state = loaded;
+        render();
+      } else {
+        // First launch: load demo data and save to storage
+        state = createDemoState();
+        render();
+        await CloudManager.saveSection('all', state);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      render();
+      initApp();
     });
   </script>
 </body>
